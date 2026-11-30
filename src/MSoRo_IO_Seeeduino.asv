@@ -46,7 +46,7 @@ classdef MSoRo_IO_Seeeduino < handle
             % this.serial_data_rcvd = false;
             % this.serial_data = {};
             this.ble_device = [];
-            this.ble_characteristics = [];
+            % this.ble_characteristics = [];
             this.rx_buffer = '';
             this.line_queue = {};
             this.user_cb = [];
@@ -86,14 +86,19 @@ classdef MSoRo_IO_Seeeduino < handle
             end
 
             assert(this.ble_device.Connected, 'Exiting...! BLE Device could not be found and it is not connected');
-
+            
+            % Sourcing UUID's
             this.service_uuid = string(table2cell(msoro_robo.ble_device.Services(3,2)));
             this.characteristic_write_uuid = string(table2cell(this.ble_device.Characteristics(4,4))); 
             this.characteristic_read_uuid = string(table2cell(this.ble_device.Characteristics(5,4)));
-
-            this.ble_characteristics = characteristic(this.ble_device, this.ble_device.Characteristics.ServiceUUID(4),...
-                this.ble_device.Characteristics.CharacteristicUUID(4));
-
+            
+            % Initiating Characteristics with UUID's
+            this.ble_characteristics_write = characteristic(this.ble_device, this.service_uuid, this.characteristic_write_uuid); % For reading - BLE in SEEED writes on here.
+            this.ble_characteristics_read = characteristic(this.ble_device, this.service_uuid, this.characteristic_read_uuid); % For writing - BLE in SEEED read from here.
+            
+            % this.ble_characteristics = characteristic(this.ble_device, this.ble_device.Characteristics.ServiceUUID(4),...
+                % this.ble_device.Characteristics.CharacteristicUUID(4));
+            
             disp('Connected to the BLE device');
 
         end
@@ -117,11 +122,11 @@ classdef MSoRo_IO_Seeeduino < handle
                 gait_def = sprintf('%s%s', gait_def, ' end ');
                 gait_def = string(gait_def);
                 assert(isstring(gait_def), 'Error: Gait definition is not of type string...!');
-                write(this.ble_characteristics, gait_def)
+                write(this.ble_characteristics_read, gait_def)
 
                 data_recieve = []; t0 = tic;
                 while isempty(data_recieve) && toc(t0) < this.wait_time
-                    data_recieve = char(read(this.ble_characteristics));
+                    data_recieve = char(read(this.ble_characteristics_write));
                     pause(0.5);
                 end
 
@@ -152,7 +157,7 @@ classdef MSoRo_IO_Seeeduino < handle
             gait_cmd = sprintf('start %s %d ', a_gait_name, a_num_cycles,'end');
             gait_cmd = string(gait_cmd);
             assert(isstring(gait_cmd), 'Error: Gait command is not of type string...!');
-            write(this.ble_characteristics, gait_cmd);
+            write(this.ble_characteristics_read, gait_cmd);
             gait_started = sprintf('Gait sequence %s initiated for %d times\n',a_gait_name,a_num_cycles);
             disp(gait_started);
         end
@@ -162,14 +167,14 @@ classdef MSoRo_IO_Seeeduino < handle
                 '[MSoRo_IO::define_gait()] No BLE device connected.'); % check BLE is connected still
             send_cmd = string(cmd);
             assert(isstring(send_cmd), 'Error: Gait command is not of type string...!');
-            write(this.ble_characteristics, send_cmd);
+            write(this.ble_characteristics_read, send_cmd);
             disp('written stop');
         end
 
         function comp_stats = complete_status(check_complete)
             assert( this.ble_device.Connected, ...
                 '[MSoRo_IO::define_gait()] No BLE device connected.'); % check BLE is connected still
-            data_recieve = char(read(this.ble_characteristics));
+            data_recieve = char(read(this.ble_characteristics_write));
             comp_stats = contains(data_recieve, check_complete);
         end
 

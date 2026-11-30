@@ -88,6 +88,8 @@ const int8_t cycle15_size = sizeof(cycle15);
 
 const int8_t cycle_stop_size = sizeof(cycle_stop);
 
+bool stop_requested = false;
+
 /* Serial communication variables */
 String cmd;
 String ser_read_string;
@@ -107,12 +109,12 @@ int space_index;
 /* Initializing Bluetooth Low Energy*/
 //#define BLE_UUID_Service                  "2C2FC88C4-F244-5A80-21F1-JU0224E80659"
 
-#define BLE_UUID_Service                  "2C2FC88C-F244-5A80-21F1-A00224E80650"
-#define BLE_UUID_Write                    "2C2FC88C-F244-5A80-21F1-A00224E80651"
-#define BLE_UUID_Read                     "2C2FC88C-F244-5A80-21F1-A00224E80652"
+#define BLE_UUID_Service                  "2C2FC88C-F244-5A80-21F1-A00224E80650"     // BLE Service UUID
+#define BLE_UUID_Write                    "2C2FC88C-F244-5A80-21F1-A00224E80651"     // MATLAB writes here
+#define BLE_UUID_Read                     "2C2FC88C-F244-5A80-21F1-A00224E80652"     // MATLAB reads here
 
 BLEService MsoroService( BLE_UUID_Service );
-BLEStringCharacteristic MsoroCharacteristic( BLE_UUID_Write, BLEWrite | BLENotify, 50 );
+BLEStringCharacteristic MsoroCharacteristic_write( BLE_UUID_Write, BLEWrite | BLENotify, 50 );
 BLEStringCharacteristic MsoroCharacteristic_read_only( BLE_UUID_Read, BLERead, 50 );
 
 
@@ -130,14 +132,14 @@ void setup() {
   BLE.setAdvertisedService( MsoroService );
 
   // BLE add characteristics
-  MsoroService.addCharacteristic( MsoroCharacteristic );
+  MsoroService.addCharacteristic( MsoroCharacteristic_write );
   MsoroService.addCharacteristic( MsoroCharacteristic_read_only );
 
   // add service
   BLE.addService( MsoroService );
 
   // set the initial value for the characeristic:
-  MsoroCharacteristic.writeValue( Msoro_cmd );
+  MsoroCharacteristic_write.writeValue( Msoro_cmd );
 
   // start advertising
   BLE.advertise();
@@ -161,9 +163,9 @@ void loop()
 
     while ( central.connected() )
     {
-      if ( MsoroCharacteristic_read_only.written() )
+      if ( MsoroCharacteristic_write.written() )
       {
-        Msoro_cmd = MsoroCharacteristic_read_only.value();
+        Msoro_cmd = MsoroCharacteristic_write.value();
         cmd = BLE_read();
 
         if (cmd == "Euler1")
@@ -227,6 +229,10 @@ void loop()
         if (cmd == "T5")
         {
           T_transition = 950;
+        }
+        if (cmd == "stop")
+        {
+          Serial.println("No gaits running now...!");
         }
       }
     }
@@ -344,7 +350,7 @@ void define_cycle(){
   //Serial.println("#Defined"); /* This is printed so that Matlab can read it from Serial port for acknowledging that gait defining process 
   //                                  has been completed*/   
 
-  MsoroCharacteristic.writeValue("#Defined - Gait " + gait_name); /* This is printed so that Matlab can read it from BLE port for acknowledging that gait defining process 
+  MsoroCharacteristic_read_only.writeValue("#Defined - Gait " + gait_name); /* This is printed so that Matlab can read it from BLE port for acknowledging that gait defining process 
                                      has been completed*/   
 
 }
@@ -415,18 +421,22 @@ void start_cycle()
 
     Serial.println(k+1);
 
-    MsoroCharacteristic.writeValue("#Completed " + String(k+1)  + " /" + num_cycles + " times");
+    MsoroCharacteristic_read_only.writeValue("#Completed " + String(k+1)  + " /" + num_cycles + " times");
 
     // Have stop command here
     //Check if "Kill-Switch" is activated
-    if (MsoroCharacteristic_read_only.written())
+    if (MsoroCharacteristic_write.written())
     {
+      //Serial.println("##### Something was written ######");
+      Msoro_cmd = MsoroCharacteristic_write.value();
       cmd = BLE_read();
+      Serial.println(cmd);
       if (cmd == "stop")
       {
         stop_cycle();
-        MsoroCharacteristic.writeValue("Kill-switch activated - Gaits stopped"); /* This is printed so that Matlab can read it from Serial port for acknowledging that gait defining process 
-                                     has been completed*/   
+        MsoroCharacteristic_read_only.writeValue("Kill-switch activated - Gaits stopped"); /* This is sent, so MATLAB can read to know gaits execution has been stopped,*/ 
+        Serial.println("Execution stopped");
+        break;  
       }
     }
   } 

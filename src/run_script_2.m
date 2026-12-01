@@ -39,7 +39,7 @@ obstacle_bin_img = im2uint8(obstacle_bin_img);
 robo_init_position = [mean(world_params.robo_init_position(:,1)) mean(world_params.robo_init_position(:,2))]; % In pixel
 target_position = world_params.target_position;  % In pixel
 obstaclesBB = world_params.obstaclesBB;   % Rectangular Bounding Box
-
+keyboard
 %[] World parameters
 pixel_to_cm = 8.5254;
 world_params.pixel_to_cm = pixel_to_cm;
@@ -99,10 +99,11 @@ cf = rtGaitPlanner.setScenario( world_img, rad_falloff );
 % % trans_gaits = [gait_library(2) gait_library(4) gait_library(5)];
 % trans_gaits = gait_library(2:5);
 
-msoro_locomotion_related = path_information();
+gait_params.transition_time = 0.450;
+gait_params.delta_time_rot = gait_params.transition_time*5;
+gait_params.delta_time_trans = gait_params.transition_time*3;
 
-delta_time_rot = 0.450*5;
-delta_time_trans = 0.450*3;
+msoro_locomotion_related = path_information(gait_params);
 
 %[] Gaits
 % Rotation Gaits

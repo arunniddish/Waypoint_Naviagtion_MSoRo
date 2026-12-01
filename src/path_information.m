@@ -2,6 +2,8 @@ classdef path_information
 
     properties(Access = public)
         transition_time;
+        rotation_time;
+        translation_time;
     end
 
     properties(Access = private)
@@ -12,8 +14,10 @@ classdef path_information
 
     methods
 
-        function obj = path_information()
-            obj.transition_time = ;
+        function obj = path_information(params)
+            obj.transition_time = params.transition_time;
+            obj.rotation_time = params.delta_time_rot;
+            obj.translation_time = params.delta_time_trans;
         end
 
         function gait_library = build_gait_library(obj, robo_states, delta_pose_robo)
@@ -23,11 +27,12 @@ classdef path_information
             gait_library.Var_Delta_Pose = [];
             gait_library.twists = [];
             gait_library.Delta_Pose = delta_pose_robo;
+            gait_library.delta_time_rot = obj.rotation_time;
 
             delta_pose_mat = [ cos(delta_pose_robo(3)), -sin(delta_pose_robo(3)), delta_pose_robo(1) ; ...
                 sin(delta_pose_robo(3)), cos(delta_pose_robo(3)), delta_pose_robo(2) ; ...
                 0, 0, 1 ];
-            twist_mat = logm(delta_pose_mat)/delta_time_rot;
+            twist_mat = logm(delta_pose_mat)/gait_library.delta_time_rot;
             twist = [ twist_mat(1, 3), twist_mat(2, 3), twist_mat(2, 1) ];
 
             gait_library.Twist = twist;

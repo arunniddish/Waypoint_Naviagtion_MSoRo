@@ -8,19 +8,15 @@ classdef world_decision
     end
 
     properties (Access = private)
-        decision
-    end
-
-    properties(Constant)
-        decision
+        decision;
     end
 
     methods
 
         function obj = world_decision(params)
             obj.target_position = params.target_position;
-            obj.stop_radius = params.;
-            obj.pixel_to_cm = ;
+            obj.stop_radius = params.stop_radius;
+            obj.pixel_to_cm = params.pixel_to_cm;
         end
 
         function stats = goal_check(obj, curr_robo_position)
@@ -44,6 +40,13 @@ classdef world_decision
                 stats = false;
             end
         end
+
+        function [gait_name, gait_executed_cycle] = gait_executed_analysis(obj, data_recieve)
+            split_string = split(data_recieve);
+            gait_name = split_string{2};
+            gait_executed_cycle = str2double(split_string{2});
+        end
+
 
     end % Methods
 end % Class

@@ -42,7 +42,7 @@ obstaclesBB = world_params.obstaclesBB;   % Rectangular Bounding Box
 
 %[] World parameters
 pixel_to_cm = 8.5254;
-world_params.pixel_to_cm = 8.5254;
+world_params.pixel_to_cm = pixel_to_cm;
 
 
 % [0] == Script usage
@@ -403,7 +403,7 @@ msoro_robo.connect(device_name, timeout, ble_all_device);
 pause(3);
 
 %[0] Defining gait definition manually
-gait_trans_seq = {[5,15,1],[3,8,1],[9,12,1],[9,14,1],[12,13,8,10,7]};clear a
+gait_trans_seq = {[5,15,1],[3,8,1],[9,12,1],[9,14,1],[12,13,8,10,7]};
 gait_names = {'G','I','J','K','B'};
 
 msoro_robo.define_gait(gait_trans_seq,gait_names);

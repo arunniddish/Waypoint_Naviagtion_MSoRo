@@ -42,8 +42,8 @@ obstaclesBB = world_params.obstaclesBB;   % Rectangular Bounding Box
 
 %[] World parameters
 pixel_to_cm = 8.5254;
-world_params.pixel_to_cm = 8.5254;
-
+world_params.pixel_to_cm = pixel_to_cm;
+% world_params.pixel_to_cm = 8.5254;
 
 % [0] == Script usage
 % GAIT_LIBRARY_MAT = 'data/gait_library_5.mat';

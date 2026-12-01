@@ -421,7 +421,7 @@ void start_cycle()
 
     Serial.println(k+1);
 
-    MsoroCharacteristic_read_only.writeValue("#Completed " + String(k+1)  + " /" + num_cycles + " times");
+    MsoroCharacteristic_read_only.writeValue("#Completed " + gait_name + " " + String(k+1)  + " / " + num_cycles + " times");
 
     // Have stop command here
     //Check if "Kill-Switch" is activated

@@ -8,11 +8,7 @@ classdef world_decision
     end
 
     properties (Access = private)
-        decision
-    end
-
-    properties(Constant)
-        decision
+        decision;
     end
 
     methods
@@ -44,6 +40,13 @@ classdef world_decision
                 stats = false;
             end
         end
+
+        function [gait_name, gait_executed_cycle] = gait_executed_analysis(obj, data_recieve)
+            split_string = split(data_recieve);
+            gait_name = split_string{2};
+            gait_executed_cycle = split_string{3};
+        end
+
 
     end % Methods
 end % Class

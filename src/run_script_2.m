@@ -107,20 +107,22 @@ msoro_locomotion_related = path_information(gait_params);
 
 %[] Gaits
 % Rotation Gaits
+gait_type = 'Rotation';
 robo_gait_name_rot = {'B'};
 robo_states_rotation = [12,13,8,10,7];
 delta_pose_robo_rot = [1.31108951413925;-1.29018833611612;0.269217337390497];
-gait_library(1,1) = msoro_locomotion_related.build_gait_library(robo_states_rotation, delta_pose_robo_rot);
+gait_library(1,1) = msoro_locomotion_related.build_gait_library(gait_type, robo_states_rotation, delta_pose_robo_rot);
 rot_gaits = gait_library(1);     % rotational gaits
 
 % Translation Gaits
+gait_type = 'Translation';
 robo_gait_names_trans = {'G','I','J','K'};
 robo_states_translation = {[5,15,1],[9,12,1],[],[]};
 delta_pose_robo_trans = {[-0.119441013597259;0.791254818091396;-0.0629436317841334], [-0.791254818091396;-0.119441013597259;-0.0629436317841334],...
     [0.119441013597259;-0.791254818091396;-0.0629436317841334]; [0.791254818091396;0.119441013597259;-0.0629436317841334] };
 for gaitIndex = 1:numel(robo_gait_names_trans)
     gait_library(1,gaitIndex+1) = msoro_locomotion_related.build_gait_library( ...
-        robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
+        gait_type, robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
 end
 trans_gaits = gait_library(2:5);
 

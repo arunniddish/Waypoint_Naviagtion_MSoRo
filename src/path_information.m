@@ -20,19 +20,27 @@ classdef path_information
             obj.translation_time = params.delta_time_trans;
         end
 
-        function gait_library = build_gait_library(obj, robo_states, delta_pose_robo)
+        function gait_library = build_gait_library(obj, gait_type,  robo_states, delta_pose_robo)
+            gait_library.gait_type = gait_type;
             gait_library.robo_states = robo_states;
             gait_library.delta_poses = [];
             gait_library.var_delta_poses = [];
             gait_library.Var_Delta_Pose = [];
             gait_library.twists = [];
             gait_library.Delta_Pose = delta_pose_robo;
-            gait_library.delta_time_rot = obj.rotation_time;
+
+            if strcmpi(gait_type, 'rotation')
+                gait_library.delta_time = obj.rotation_time;
+            end
+
+            if strcmpi(gait_type, 'translation')
+                gait_library.delta_time = obj.translation_time;
+            end
 
             delta_pose_mat = [ cos(delta_pose_robo(3)), -sin(delta_pose_robo(3)), delta_pose_robo(1) ; ...
                 sin(delta_pose_robo(3)), cos(delta_pose_robo(3)), delta_pose_robo(2) ; ...
                 0, 0, 1 ];
-            twist_mat = logm(delta_pose_mat)/gait_library.delta_time_rot;
+            twist_mat = logm(delta_pose_mat)/gait_library.delta_time;
             twist = [ twist_mat(1, 3), twist_mat(2, 3), twist_mat(2, 1) ];
 
             gait_library.Twist = twist;
@@ -61,7 +69,7 @@ classdef path_information
                 dp = gait_library(1,5).Delta_Pose(1:2,1);
                 dp_theta = gait_library(1,5).Delta_Pose(3,1);
             end
-        
+
         end
 
         function [new_position,current_orientation,orientation_theta] = FK_simulation_step(obj, dp, dp_theta, sequence_length, current_position,...

@@ -47,7 +47,7 @@ world_params.pixel_to_cm = pixel_to_cm;
 
 % [0] == Script usage
 % GAIT_LIBRARY_MAT = 'data/gait_library_5.mat';
-GAIT_LIBRARY_MAT = 'data/gait_lib_threaded.mat';
+GAIT_LIBRARY_MAT = '../data/gait_lib_threaded.mat';
 MSORO_PGM = 'data/starfish1.pgm';
 
 %[] Grid world properties
@@ -99,6 +99,8 @@ cf = rtGaitPlanner.setScenario( world_img, rad_falloff );
 % % trans_gaits = [gait_library(2) gait_library(4) gait_library(5)];
 % trans_gaits = gait_library(2:5);
 
+% gait_params.gait_library = gait_library;
+gait_params.robot_name = 'Purple';
 gait_params.transition_time = 0.450;
 gait_params.delta_time_rot = gait_params.transition_time*5;
 gait_params.delta_time_trans = gait_params.transition_time*3;
@@ -111,21 +113,21 @@ gait_type = 'Rotation';
 robo_gait_name_rot = {'B'};
 robo_states_rotation = [12,13,8,10,7];
 delta_pose_robo_rot = [1.31108951413925;-1.29018833611612;0.269217337390497];
-gait_library(1,1) = msoro_locomotion_related.build_gait_library(gait_type, robo_states_rotation, delta_pose_robo_rot);
+gait_library{1,1} = msoro_locomotion_related.build_gait_library(gait_type, robo_gait_name_rot, robo_states_rotation, delta_pose_robo_rot);
 rot_gaits = gait_library(1);     % rotational gaits
 
 % Translation Gaits
 gait_type = 'Translation';
 robo_gait_names_trans = {'G','I','J','K'};
-robo_states_translation = {[5,15,1],[9,12,1],[],[]};
-delta_pose_robo_trans = {[-0.119441013597259;0.791254818091396;-0.0629436317841334], [-0.791254818091396;-0.119441013597259;-0.0629436317841334],...
-    [0.119441013597259;-0.791254818091396;-0.0629436317841334]; [0.791254818091396;0.119441013597259;-0.0629436317841334] };
+robo_states_translation = {[2,12,1], [3, 8, 1], [5,15,1], [9,14,1]};
+delta_pose_robo_trans = { [-0.119441013597259;0.791254818091396;-0.0629436317841334], [-0.791254818091396;-0.119441013597259;-0.0629436317841334],...
+    [0.119441013597259;-0.791254818091396;-0.0629436317841334], [0.791254818091396;0.119441013597259;-0.0629436317841334] };
 for gaitIndex = 1:numel(robo_gait_names_trans)
-    gait_library(1,gaitIndex+1) = msoro_locomotion_related.build_gait_library( ...
-        gait_type, robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
+    gait_library{1,gaitIndex+1} = msoro_locomotion_related.build_gait_library( ...
+        gait_type, robo_gait_names_trans{gaitIndex}, robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
 end
 trans_gaits = gait_library(2:5);
-
+keyboard
 %[] Initialize fundamental gaits for path planner for the world
 rtGaitPlanner.setGaits( rot_gaits, trans_gaits );
 vis_config = [];

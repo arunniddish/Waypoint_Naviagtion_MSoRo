@@ -1,36 +1,38 @@
 clear all;
 clc;
 
-%[] Input video name for writing
-vid_name = 'Trial_Black_1';
-%[] Initalize object to write tracked video frames
-params.vwrite_tracked = VideoWriter(append(vid_name,'_gcf'),'MPEG-4');
-open(params.vwrite_tracked);
+% %[] Input video name for writing
+% vid_name = 'Trial_Black_1';
+% %[] Initalize object to write tracked video frames
+% params.vwrite_tracked = VideoWriter(append(vid_name,'_gcf'),'MPEG-4');
+% open(params.vwrite_tracked);
+% 
+% %[] Initialize camera and camera properties
+% choose_cam = menu("Initialize camera",'Yes','No');
+% % Camera for tracking
+% if choose_cam == 1
+%     cam = webcam(1);
+%     cam.Resolution = '1920x1080';
+%     preview(cam);
+% end
+% choose_cam_prop = menu("Adjust Camera properties",'Yes','No');
+% if choose_cam_prop == 1
+%     cam = camera_properties_marker_1920_Blue(cam);
+%     cam.Resolution = '1920x1080';
+% end
+% 
+% %Distortion parameter
+% % distortion = load('D:\Arun Niddish\Vision\Visual Tracking\Callibration images(1920x1080)\cameraParams');   %Parameters for distortion correction for 1920x1080
+% distortion =load('cameraParams.mat');
+% 
+% pause(2);
+% setup_img = cam.snapshot;
+% setup_img = undistortImage(setup_img,distortion.cameraParams);
+% 
+% clear cam;
 
-%[] Initialize camera and camera properties
-choose_cam = menu("Initialize camera",'Yes','No');
-% Camera for tracking
-if choose_cam == 1
-    cam = webcam(1);
-    cam.Resolution = '1920x1080';
-    preview(cam);
-end
-choose_cam_prop = menu("Adjust Camera properties",'Yes','No');
-if choose_cam_prop == 1
-    cam = camera_properties_marker_1920_Blue(cam);
-    cam.Resolution = '1920x1080';
-end
-
-%Distortion parameter
-% distortion = load('D:\Arun Niddish\Vision\Visual Tracking\Callibration images(1920x1080)\cameraParams');   %Parameters for distortion correction for 1920x1080
-distortion =load('cameraParams.mat');
-
-pause(2);
-setup_img = cam.snapshot;
-setup_img = undistortImage(setup_img,distortion.cameraParams);
-
-clear cam;
-
+setup_img = load('setup_img.mat');
+setup_img = setup_img.setup_img;
 %[] World data's
 world_params = world_data(setup_img);
 
@@ -113,8 +115,10 @@ gait_type = 'Rotation';
 robo_gait_name_rot = {'B'};
 robo_states_rotation = [12,13,8,10,7];
 delta_pose_robo_rot = [1.31108951413925;-1.29018833611612;0.269217337390497];
-gait_library{1,1} = msoro_locomotion_related.build_gait_library(gait_type, robo_gait_name_rot, robo_states_rotation, delta_pose_robo_rot);
-rot_gaits = gait_library(1);     % rotational gaits
+
+gait_library_mod{1,1} = msoro_locomotion_related.build_gait_library(gait_library(1), gait_type, robo_gait_name_rot, robo_states_rotation, delta_pose_robo_rot);
+rot_gaits = gait_library_mod(1);     % rotational gaits
+gait_library(1) = gait_library_mod{1,1};
 
 % Translation Gaits
 gait_type = 'Translation';
@@ -123,8 +127,9 @@ robo_states_translation = {[2,12,1], [3, 8, 1], [5,15,1], [9,14,1]};
 delta_pose_robo_trans = { [-0.119441013597259;0.791254818091396;-0.0629436317841334], [-0.791254818091396;-0.119441013597259;-0.0629436317841334],...
     [0.119441013597259;-0.791254818091396;-0.0629436317841334], [0.791254818091396;0.119441013597259;-0.0629436317841334] };
 for gaitIndex = 1:numel(robo_gait_names_trans)
-    gait_library{1,gaitIndex+1} = msoro_locomotion_related.build_gait_library( ...
-        gait_type, robo_gait_names_trans{gaitIndex}, robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
+    gait_library_mod{1,gaitIndex+1} = msoro_locomotion_related.build_gait_library( ...
+        gait_library, gait_type, robo_gait_names_trans{gaitIndex}, robo_states_translation{gaitIndex}, delta_pose_robo_trans{gaitIndex});
+    gait_library(gaitIndex+1) = gait_library_mod{1,gaitIndex+1};
 end
 trans_gaits = gait_library(2:5);
 keyboard

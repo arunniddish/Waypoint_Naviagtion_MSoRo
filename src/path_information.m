@@ -48,12 +48,12 @@ classdef path_information
             obj.translation_time = params.delta_time_trans;
         end
 
-        function gait_library = build_gait_library(obj, gait_type, gait_name, robo_states, delta_pose_robo)
+        function gait_library = build_gait_library(obj, gait_library, gait_type, gait_name, robo_states, delta_pose_robo)
             gait_library.robot_name = obj.robot_name;
-            gait_library.locomotion_type = gait_type;
+            % gait_library.locomotion_type = gait_type;
             gait_library.substrate = obj.substrate;
             gait_library.n_unique_states = obj.n_unique_states;
-            gait_library.gait_name = gait_name;
+            gait_library.gait_name = char(gait_name);
             gait_library.robo_states = robo_states;
             gait_library.primitive_labels = obj.primitive_labels;
             gait_library.len_gait = length(robo_states);
@@ -65,9 +65,9 @@ classdef path_information
             gait_library.Var_Delta_Pose = [];
             
             if strcmpi(gait_type, 'rotation')
-                gait_library.delta_time = obj.rotation_time;
+                delta_time = obj.rotation_time;
             elseif strcmpi(gait_type, 'translation')
-                gait_library.delta_time = obj.translation_time;
+                delta_time = obj.translation_time;
             else
                 assertion('Invalid gait type');
             end
@@ -75,7 +75,7 @@ classdef path_information
             delta_pose_mat = [ cos(delta_pose_robo(3)), -sin(delta_pose_robo(3)), delta_pose_robo(1) ; ...
                 sin(delta_pose_robo(3)), cos(delta_pose_robo(3)), delta_pose_robo(2) ; ...
                 0, 0, 1 ];
-            twist_mat = logm(delta_pose_mat)/gait_library.delta_time;
+            twist_mat = logm(delta_pose_mat)/delta_time;
             twist = [ twist_mat(1, 3), twist_mat(2, 3), twist_mat(2, 1) ];
 
             gait_library.Twist = twist;

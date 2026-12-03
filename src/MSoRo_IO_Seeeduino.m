@@ -90,11 +90,11 @@ classdef MSoRo_IO_Seeeduino < handle
             % Sourcing UUID's
             this.service_uuid = string(table2cell(this.ble_device.Services(3,2)));
             this.characteristic_write_uuid = string(table2cell(this.ble_device.Characteristics(4,4))); 
-            this.characteristic_read_uuid = string(table2cell(this.ble_device.Characteristics(5,4)));
+            % this.characteristic_read_uuid = string(table2cell(this.ble_device.Characteristics(5,4)));
             
             % Initiating Characteristics with UUID's
             this.ble_characteristics_write = characteristic(this.ble_device, this.service_uuid, this.characteristic_write_uuid); 
-            this.ble_characteristics_read = characteristic(this.ble_device, this.service_uuid, this.characteristic_read_uuid); 
+            % this.ble_characteristics_read = characteristic(this.ble_device, this.service_uuid, this.characteristic_read_uuid); 
             
             % this.ble_characteristics = characteristic(this.ble_device, this.ble_device.Characteristics.ServiceUUID(4),...
                 % this.ble_device.Characteristics.CharacteristicUUID(4));
@@ -124,15 +124,15 @@ classdef MSoRo_IO_Seeeduino < handle
                 assert(isstring(gait_def), 'Error: Gait definition is not of type string...!');
                 write(this.ble_characteristics_write, gait_def)
 
-                data_recieve = []; t0 = tic;
-                while isempty(data_recieve) && toc(t0) < this.wait_time
-                    % data_recieve = char(read(this.ble_characteristics_read));
-                    data_recieve = log_seeeduino_msg(this);
-                    pause(0.5);
-                end
-
-                assert(~isempty(data_recieve), 'Error: Gait definition commands are not recieved by the Seeeduino');
-                disp(data_recieve);
+                % data_recieve = []; t0 = tic;
+                % while isempty(data_recieve) && toc(t0) < this.wait_time
+                %     % data_recieve = char(read(this.ble_characteristics_read));
+                %     data_recieve = log_seeeduino_msg(this);
+                %     pause(0.5);
+                % end
+                % 
+                % assert(~isempty(data_recieve), 'Error: Gait definition commands are not recieved by the Seeeduino');
+                % disp(data_recieve);
 
             end
         end
